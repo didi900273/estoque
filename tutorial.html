@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tutorial — EstoqueObras</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    html, body { overflow: auto; height: auto; }
+    .hero {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 48px 0 36px; text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+    .hero-logo { font-family:var(--fd); font-size:28px; font-weight:800; color:var(--accent); }
+    .hero-title { font-family:var(--fd); font-size:48px; font-weight:800; margin-top:12px; line-height:1; }
+    .hero-sub   { font-size:16px; color:var(--muted); margin-top:8px; }
+    .back-btn   { display:inline-flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:9px 18px; border-radius:7px; text-decoration:none; font-size:13px; font-weight:600; margin-top:22px; transition:background .15s; }
+    .back-btn:hover { background:var(--border); }
+
+    .container { max-width:820px; margin:0 auto; padding:48px 24px 80px; }
+    .chapter { margin-bottom:60px; }
+    .ch-num   { font-family:var(--fd); font-size:12px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+    .ch-title { font-family:var(--fd); font-size:36px; font-weight:800; margin-bottom:20px; line-height:1.1; }
+    p { color:#b0b8d0; margin-bottom:14px; font-size:14px; line-height:1.7; }
+
+    /* Steps */
+    .steps { display:flex; flex-direction:column; gap:0; }
+    .step  { display:flex; gap:20px; padding:20px 0; border-bottom:1px solid var(--border); }
+    .step:last-child { border-bottom:none; }
+    .step-num  { font-family:var(--fd); font-size:30px; font-weight:800; color:var(--accent); min-width:44px; line-height:1; padding-top:3px; }
+    .step-title{ font-size:16px; font-weight:600; margin-bottom:6px; }
+    .step-desc { font-size:13px; color:#b0b8d0; line-height:1.6; }
+    .step-desc a { color:var(--accent); text-decoration:none; }
+    .step-desc a:hover { text-decoration:underline; }
+
+    /* Callout */
+    .callout { background:var(--surface2); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:8px; padding:14px 18px; margin:18px 0; font-size:13px; color:#b0b8d0; line-height:1.6; }
+    .callout strong { color:var(--accent); }
+    .callout.green { border-left-color:var(--green); }
+    .callout.red   { border-left-color:var(--red); }
+    .callout.blue  { border-left-color:var(--blue); }
+    code { background:rgba(240,165,0,.12); color:var(--accent); padding:2px 7px; border-radius:3px; font-size:12px; }
+
+    /* Link cards */
+    .link-cards { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:18px; }
+    .link-card  { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px 20px; text-decoration:none; color:var(--text); transition:border-color .15s,background .15s; display:block; }
+    .link-card:hover { border-color:var(--accent); background:rgba(240,165,0,.05); }
+    .link-card-icon  { font-size:26px; margin-bottom:8px; }
+    .link-card-title { font-family:var(--fd); font-size:18px; font-weight:700; margin-bottom:4px; }
+    .link-card-url   { font-family:monospace; font-size:11px; color:var(--accent); background:rgba(240,165,0,.1); padding:3px 8px; border-radius:4px; display:inline-block; margin-bottom:6px; }
+    .link-card-desc  { font-size:12px; color:var(--muted); }
+
+    /* Table */
+    .tip-table { width:100%; border-collapse:collapse; margin:16px 0; }
+    .tip-table th { background:var(--surface2); padding:10px 14px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); }
+    .tip-table td { padding:11px 14px; border-top:1px solid var(--border); font-size:13px; color:#b0b8d0; }
+    .tip-table strong { color:var(--text); }
+
+    /* File tree */
+    .filetree { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:18px 20px; font-family:monospace; font-size:13px; color:#b0b8d0; line-height:2; }
+    .filetree .folder { color:var(--accent); font-weight:700; }
+    .filetree .file   { color:#b0b8d0; }
+    .filetree .desc   { color:var(--muted); font-size:11px; }
+
+    /* Big badge */
+    .big-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(46,204,113,.12); border:1px solid rgba(46,204,113,.3); color:var(--green); padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; margin-top:12px; }
+    .big-badge-blue { background:rgba(52,152,219,.12); border-color:rgba(52,152,219,.3); color:var(--blue); }
+
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-logo">⚡ EstoqueObras</div>
+  <div class="hero-title">📖 Tutorial Completo</div>
+  <div class="hero-sub">Da instalação ao uso diário — passo a passo</div>
+  <a class="back-btn" href="index.html">← Voltar ao Sistema</a>
+</div>
+
+<div class="container">
+
+  <!-- ═══ CAP 1 ═══ -->
+  <div class="chapter">
+    <div class="ch-num">Capítulo 1</div>
+    <div class="ch-title">Estrutura de Ficheiros</div>
+    <p>O sistema é composto por <strong>3 ficheiros</strong> que devem ficar sempre na mesma pasta:</p>
+    <div class="filetree">
+      <span class="folder">📁 estoque-obras/</span><br>
+      &nbsp;&nbsp;├── <span class="file">index.html</span> &nbsp;&nbsp;<span class="desc">← Página principal do sistema</span><br>
+      &nbsp;&nbsp;├── <span class="file">styles.css</span> &nbsp;&nbsp;<span class="desc">← Toda a aparência visual</span><br>
+      &nbsp;&nbsp;└── <span class="file">tutorial.html</span> &nbsp;<span class="desc">← Este guia</span>
+    </div>
+    <div class="callout red" style="margin-top:14px">
+      <strong>⚠️ Importante:</strong> Os 3 ficheiros devem estar <strong>na mesma pasta</strong>. Se separar o <code>index.html</code> do <code>styles.css</code>, o sistema fica sem estilo visual.
+    </div>
+  </div>
+
+  <!-- ═══ CAP 2 ═══ -->
+  <div class="chapter">
+    <div class="ch-num">Capítulo 2</div>
+    <div class="ch-title">🌐 Colocar Online para Partilhar com o Chefe</div>
+    <p>Para que <strong>você e o seu chefe</strong> acedam ao mesmo link com os mesmos dados, são necessários 2 serviços gratuitos:</p>
+
+    <table class="tip-table">
+      <thead><tr><th>Serviço</th><th>Para quê</th><th>Custo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Netlify</strong></td><td>Hospedagem do site — gera um link real (ex: <code>estoque.netlify.app</code>)</td><td>Gratuito</td></tr>
+        <tr><td><strong>JSONBin.io</strong></td><td>Base de dados na nuvem — guarda todos os dados partilhados</td><td>Gratuito</td></tr>
+      </tbody>
+    </table>
+
+    <div class="ch-title" style="font-size:24px;margin-top:32px;margin-bottom:16px">Passo 1 — Criar a base de dados (JSONBin)</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Aceda a <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> e crie uma conta</div>
+          <div class="step-desc">Clique em <strong>Sign Up</strong> → registe com e-mail e password.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Copie a API Key</div>
+          <div class="step-desc">No painel, vá em <strong>API Keys</strong> → <strong>Create Access Key</strong>. Copie a chave (começa com <code>$2b$10$...</code>). Guarde-a num local seguro.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">A chave é sua — não partilhe!</div>
+          <div class="step-desc">A API Key dá acesso de escrita aos dados. Partilhe apenas o <strong>Bin ID</strong> (que aparece no site após configurar).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ch-title" style="font-size:24px;margin-top:32px;margin-bottom:16px">Passo 2 — Publicar o site (Netlify)</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Aceda a <a href="https://netlify.com" target="_blank">netlify.com</a> e faça login</div>
+          <div class="step-desc">Pode entrar com conta Google ou GitHub — é gratuito.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">No painel, procure "Sites" e clique em "Add new site"</div>
+          <div class="step-desc">Escolha a opção <strong>"Deploy manually"</strong> (ou "Drop").</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Arraste a pasta com os 3 ficheiros para a área indicada</div>
+          <div class="step-desc">Selecione a pasta <code>estoque-obras/</code> inteira e arraste para o browser. O Netlify publica em segundos.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Personalize o link (opcional)</div>
+          <div class="step-desc">Vá em <strong>Site settings → Change site name</strong> e escolha algo como <code>estoque-minhaempresa</code>. O link ficará <code>estoque-minhaempresa.netlify.app</code>.</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout green">
+      <strong>✅ Resultado:</strong> O site fica acessível em qualquer dispositivo com internet. Envie o link para o seu chefe e ambos veem os mesmos dados em tempo real.
+    </div>
+  </div>
+
+  <!-- ═══ CAP 3 ═══ -->
+  <div class="chapter">
+    <div class="ch-num">Capítulo 3</div>
+    <div class="ch-title">🔗 Links Diretos — Abrir Sempre na Página Certa</div>
+    <p>O sistema usa <strong>navegação por #hash</strong>. Pode criar favoritos ou enviar links que abrem diretamente numa página específica. Substitua <code>seusite.netlify.app</code> pelo seu link real:</p>
+
+    <div class="link-cards">
+      <div class="link-card">
+        <div class="link-card-icon">📊</div>
+        <div class="link-card-title">Dashboard</div>
+        <div class="link-card-url">seusite.netlify.app#dashboard</div>
+        <div class="link-card-desc">Visão geral, alertas e últimas movimentações</div>
+      </div>
+      <div class="link-card">
+        <div class="link-card-icon">📦</div>
+        <div class="link-card-title">Estoque</div>
+        <div class="link-card-url">seusite.netlify.app#estoque</div>
+        <div class="link-card-desc">Lista de materiais — ideal para uso diário</div>
+      </div>
+      <div class="link-card">
+        <div class="link-card-icon">🏗️</div>
+        <div class="link-card-title">Obras</div>
+        <div class="link-card-url">seusite.netlify.app#obras</div>
+        <div class="link-card-desc">Gestão de obras ativas e responsáveis</div>
+      </div>
+      <div class="link-card">
+        <div class="link-card-icon">🔄</div>
+        <div class="link-card-title">Movimentações</div>
+        <div class="link-card-url">seusite.netlify.app#movimentacoes</div>
+        <div class="link-card-desc">Histórico completo de saídas e reservas</div>
+      </div>
+    </div>
+
+    <div class="callout blue" style="margin-top:20px">
+      <strong>💡 Como criar um favorito no Chrome:</strong><br>
+      1. Abra o link desejado (ex: <code>seusite.netlify.app#estoque</code>)<br>
+      2. Prima <strong>Ctrl+D</strong> (Windows) ou <strong>⌘D</strong> (Mac)<br>
+      3. Nomeie como "Estoque Obras" e guarde na barra de favoritos<br>
+      4. A partir daí, um clique abre sempre nessa página diretamente!
+    </div>
+  </div>
+
+  <!-- ═══ CAP 4 ═══ -->
+  <div class="chapter">
+    <div class="ch-num">Capítulo 4</div>
+    <div class="ch-title">📱 Partilhar com o Chefe — 2 Situações</div>
+
+    <div class="ch-title" style="font-size:22px;margin-bottom:14px">Situação A — Chefe só visualiza</div>
+    <p>Envie o link do site por WhatsApp ou e-mail. O chefe abre no browser, vê os dados atualizados e <strong>pode também fazer reservas e saídas</strong> se precisar.</p>
+    <div class="big-badge">🟢 Tudo o que o chefe faz aparece no seu ecrã em tempo real</div>
+
+    <div class="ch-title" style="font-size:22px;margin-top:30px;margin-bottom:14px">Situação B — Chefe usa no seu próprio dispositivo</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Envie o link do site ao chefe</div>
+          <div class="step-desc">Ex: <code>estoque-minhaempresa.netlify.app</code></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">O chefe abre o site — aparece a tela de configuração</div>
+          <div class="step-desc">Ele vai precisar de uma API Key própria do JSONBin (gratuita, 2 minutos para criar).</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">O chefe cria a API Key dele e no campo "Bin ID" cola o seu</div>
+          <div class="step-desc">O Bin ID aparece no menu lateral do seu sistema. Clique nele para copiar e envie ao chefe. Ao colar o mesmo Bin ID, os dois ficam ligados à mesma base de dados.</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout green">
+      <strong>✅ Resultado:</strong> Você e o chefe acedem ao <strong>mesmo estoque</strong>, com dados sincronizados. Qualquer alteração de um lado aparece no outro ao recarregar a página.
+    </div>
+  </div>
+
+  <!-- ═══ CAP 5 ═══ -->
+  <div class="chapter">
+    <div class="ch-num">Capítulo 5</div>
+    <div class="ch-title">📦 Adicionar Itens ao Estoque</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Vá à página Estoque e clique "＋ Novo Item"</div>
+          <div class="step-desc">O botão fica no canto superior direito da barra de topo.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Preencha o formulário</div>
+          <div class="step-desc">
+            <table class="tip-table">
+              <thead><tr><th>Campo</th><th>Exemplo</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Nome do Item</strong></td><td>Cimento CP-II 50kg</td></tr>
+                <tr><td><strong>Categoria</strong></td><td>Materiais Básicos</td></tr>
+                <tr><td><strong>Quantidade Total</strong></td><td>500</td></tr>
+                <tr><td><strong>Unidade</strong></td><td>sacos, m², kg, barras...</td></tr>
+                <tr><td><strong>Saldo Mínimo</strong></td><td>50 (alerta quando cair abaixo)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Clique "💾 Guardar"</div>
+          <div class="step-desc">O item fica guardado na nuvem e visível para todos em segundos. Para editar, clique ✏️. Para apagar, clique 🗑️.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CAP 6 ═══ -->
+  <div class="chapter">
+    <div class="ch-num">Capítulo 6</div>
+    <div class="ch-title">🔄 Reservas vs Saídas</div>
+    <table class="tip-table">
+      <thead><tr><th>Ação</th><th>O que faz no sistema</th><th>Quando usar</th></tr></thead>
+      <tbody>
+        <tr><td><strong>📋 Reservar</strong></td><td>Baixa o <strong>Saldo Disponível</strong> — o Total físico não muda</td><td>Gestor confirma por telefone que vai buscar o material</td></tr>
+        <tr><td><strong>🚚 Saída</strong></td><td>Baixa o <strong>Total Físico</strong> — material saiu do armazém</td><td>Motorista carrega o camião — material saiu de facto</td></tr>
+      </tbody>
+    </table>
+    <div class="callout green">
+      <strong>Fluxo recomendado:</strong> Gestor liga → faça a <strong>Reserva</strong> (saldo bloqueia) → camião chega → faça a <strong>Saída</strong> (total físico baixa). Isso garante que nunca promete o mesmo material a duas obras.
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:20px 0">
+    <a class="back-btn" href="index.html" style="font-size:15px;padding:13px 28px">← Voltar ao Sistema</a>
+  </div>
+
+</div>
+</body>
+</html>
